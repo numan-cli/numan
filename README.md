@@ -172,22 +172,16 @@ PowerShell completions are safe to place after other statements in `$PROFILE`.
 
 Install with **one** of the options below, then run the activation path.
 
-### Homebrew (macOS / Linux)
+### crates.io (any platform with Rust)
 
 ```bash
-brew tap numan-cli/numan https://github.com/numan-cli/homebrew-numan && brew install numan
+cargo install numan-cli
 ```
 
 ### winget (Windows)
 
 ```powershell
 winget install tonythethompson.numan
-```
-
-### crates.io (any platform with Rust)
-
-```bash
-cargo install numan-cli
 ```
 
 Or download a release archive from [GitHub Releases](https://github.com/numan-cli/numan/releases) and add `numan` to `PATH`.
