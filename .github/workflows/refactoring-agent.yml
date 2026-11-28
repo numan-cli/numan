@@ -33,6 +33,8 @@ jobs:
         with:
           pr_number: ${{ inputs.pr_number || github.event.issue.number }}
           command: ${{ (github.event_name == 'workflow_dispatch' || github.event.comment.body == '/cs-agent') && '/cs-agent skill:fix-code-health-degradations' || github.event.comment.body }}
+          # Only OPENCODE_API_KEY is passed. A CODESCENE_AGENT_MODEL override for another
+          # provider (Copilot, Cloudflare, ...) also needs that provider's credentials here.
           model: ${{ vars.CODESCENE_AGENT_MODEL || 'console-fireworks-ai/auto' }}
           codescene_token: ${{ secrets.CODESCENE_ACCESS_TOKEN }}
 
