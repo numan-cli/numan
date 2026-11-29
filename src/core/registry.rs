@@ -445,8 +445,8 @@ mod tests {
 
     #[test]
     fn verified_fingerprint_uses_exact_successor_key_id() {
-        let initial_key = ed25519_dalek::SigningKey::generate(&mut rand_core::OsRng);
-        let successor_key = ed25519_dalek::SigningKey::generate(&mut rand_core::OsRng);
+        let initial_key = ed25519_dalek::SigningKey::generate(&mut rand::rng());
+        let successor_key = ed25519_dalek::SigningKey::generate(&mut rand::rng());
         let mut trust_root = RegistryTrustRoot::new("custom");
         for (key_id, key) in [
             ("initial", initial_key.verifying_key()),
@@ -522,7 +522,7 @@ mod tests {
         std::fs::create_dir_all(&reg_dir).unwrap();
 
         // Add key to trust store
-        let signing_key = ed25519_dalek::SigningKey::generate(&mut rand_core::OsRng);
+        let signing_key = ed25519_dalek::SigningKey::generate(&mut rand::rng());
         let verifying_key = signing_key.verifying_key();
         let public_key_b64 = base64::Engine::encode(
             &base64::engine::general_purpose::STANDARD,
@@ -596,7 +596,7 @@ mod tests {
         std::fs::create_dir_all(&reg_dir).unwrap();
 
         // Initial key
-        let initial_key = ed25519_dalek::SigningKey::generate(&mut rand_core::OsRng);
+        let initial_key = ed25519_dalek::SigningKey::generate(&mut rand::rng());
         let initial_verifying_key = initial_key.verifying_key();
         let initial_public_key_b64 = base64::Engine::encode(
             &base64::engine::general_purpose::STANDARD,
@@ -604,7 +604,7 @@ mod tests {
         );
 
         // Successor key
-        let successor_key = ed25519_dalek::SigningKey::generate(&mut rand_core::OsRng);
+        let successor_key = ed25519_dalek::SigningKey::generate(&mut rand::rng());
         let successor_verifying_key = successor_key.verifying_key();
         let successor_public_key_b64 = base64::Engine::encode(
             &base64::engine::general_purpose::STANDARD,

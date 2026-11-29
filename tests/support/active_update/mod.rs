@@ -24,7 +24,7 @@ use numan_cli::core::trust::TrustStore;
 use numan_cli::install::extract::ArchiveFormat;
 use numan_cli::nu::paths::NuPaths;
 use numan_cli::state::lockfile::Lockfile;
-use rand_core::OsRng;
+use rand::rng;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -126,7 +126,7 @@ impl ActiveUpdateRun {
         );
         write_nu_shim(&shim_dir, &real_nu)?;
 
-        let signing_key = SigningKey::generate(&mut OsRng);
+        let signing_key = SigningKey::generate(&mut rng());
         let public_key_b64 = base64::Engine::encode(
             &base64::engine::general_purpose::STANDARD,
             signing_key.verifying_key().to_bytes(),
