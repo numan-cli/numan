@@ -1707,6 +1707,63 @@ fn system_view_renders_five_sections_and_triggers_doctor_scan() {
 }
 
 #[test]
+fn doctor_state_classifies_counts_for_native_and_cli_scans() {
+    let fixture = Fixture::new(false);
+    let mut app = app(&fixture);
+    app.key(key('5'));
+
+    for (report, expected) in [
+        ("Local doctor scan: 10 errors, 0 warnings.", "error"),
+        ("Local doctor scan: 10 errors, 2 warnings.", "error"),
+        ("Local doctor scan: 0 errors, 10 warnings.", "warn"),
+        ("Local doctor scan: 0 errors, 0 warnings.", "clean"),
+    ] {
+        super::handle_finished(
+            &mut app,
+            fixture.root(),
+            Some(Command::Scan),
+            Ok(report.into()),
+        );
+        assert_eq!(app.rows()[1].state, expected, "{report}");
+    }
+
+    for (report, expected) in [
+        ("Summary: 10 error(s), 0 warning(s)", "error"),
+        ("Summary: 0 error(s), 10 warning(s)", "warn"),
+        ("Summary: 0 error(s), 0 warning(s)", "clean"),
+    ] {
+        super::handle_finished(
+            &mut app,
+            fixture.root(),
+            Some(Command::ExecuteCli(vec!["doctor".into(), "--scan".into()])),
+            Ok(report.into()),
+        );
+        assert_eq!(app.rows()[1].state, expected, "{report}");
+    }
+
+    for (report, expected) in [
+        (r#"{"summary":{"errors":10,"warnings":0}}"#, "error"),
+        (r#"{"summary":{"errors":0,"warnings":10}}"#, "warn"),
+        (r#"{"summary":{"errors":0,"warnings":0}}"#, "clean"),
+    ] {
+        super::handle_finished(
+            &mut app,
+            fixture.root(),
+            Some(Command::ExecuteCli(vec![
+                "doctor".into(),
+                "--scan".into(),
+                "--json".into(),
+            ])),
+            Ok(report.into()),
+        );
+        assert_eq!(app.rows()[1].state, expected, "{report}");
+    }
+
+    app.doctor_report = Some("Legacy report with 0 errors".into());
+    assert_eq!(app.rows()[1].state, "warn");
+}
+
+#[test]
 fn command_form_pickers_cycle_options_and_support_cursor_editing() {
     let fixture = Fixture::new(false);
     let snap = crate::state::snapshot::create_snapshot(

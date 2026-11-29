@@ -392,6 +392,56 @@ fn remove_at_cursor(text: &mut String, cursor: usize) {
     text.replace_range(start..end, "");
 }
 
+fn classify_doctor_report(report: &str) -> &'static str {
+    if let Some((errors, warnings)) = parse_doctor_counts(report) {
+        match (errors, warnings) {
+            (0, 0) => "clean",
+            (0, _) => "warn",
+            (_, _) => "error",
+        }
+    } else if report.contains("0 errors, 0 warnings") {
+        "clean"
+    } else if report.contains("0 errors") {
+        "warn"
+    } else {
+        "error"
+    }
+}
+
+fn parse_doctor_counts(report: &str) -> Option<(usize, usize)> {
+    let text_counts = report.lines().find_map(|line| {
+        let line = line.trim();
+        let summary = line
+            .strip_prefix("Local doctor scan: ")
+            .or_else(|| line.strip_prefix("Summary: "))?;
+        let mut fields = summary.split_whitespace();
+        let errors = fields.next()?.parse::<usize>().ok()?;
+        matches!(fields.next(), Some("errors,") | Some("error(s),")).then_some(())?;
+        let warnings = fields.next()?.parse::<usize>().ok()?;
+        matches!(
+            fields.next(),
+            Some("warnings") | Some("warnings.") | Some("warning(s)") | Some("warning(s).")
+        )
+        .then_some(())?;
+        Some((errors, warnings))
+    });
+    if text_counts.is_some() {
+        return text_counts;
+    }
+
+    let report: serde_json::Value = serde_json::from_str(report).ok()?;
+    let summary = report.get("summary")?;
+    let errors = summary
+        .get("errors")?
+        .as_u64()
+        .and_then(|count| usize::try_from(count).ok())?;
+    let warnings = summary
+        .get("warnings")?
+        .as_u64()
+        .and_then(|count| usize::try_from(count).ok())?;
+    Some((errors, warnings))
+}
+
 impl App {
     pub fn new(root: &Path) -> Self {
         Self {
@@ -695,13 +745,7 @@ impl App {
         });
 
         let doctor_state = if let Some(report) = &self.doctor_report {
-            if report.contains("0 errors, 0 warnings") {
-                "clean"
-            } else if report.contains("0 errors") {
-                "warn"
-            } else {
-                "error"
-            }
+            classify_doctor_report(report)
         } else {
             "idle"
         };
