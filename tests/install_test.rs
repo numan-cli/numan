@@ -9,7 +9,7 @@ use numan_cli::core::platform::{Arch, Env, Os, Platform};
 use numan_cli::install::transaction::{self, InstallOptions};
 use numan_cli::state::lockfile::Lockfile;
 use numan_cli::state::snapshot::{list_snapshots, SnapshotTrigger};
-use rand_core::OsRng;
+use rand::rng;
 use std::collections::{BTreeMap, HashMap};
 use std::io::Write;
 use std::process::Command;
@@ -17,7 +17,7 @@ use tempfile::TempDir;
 
 /// Helper: generate a test keypair and store the trusted key.
 fn setup_trusted_key(root: &std::path::Path, registry_name: &str) -> SigningKey {
-    let signing_key = SigningKey::generate(&mut OsRng);
+    let signing_key = SigningKey::generate(&mut rng());
     let verifying_key = signing_key.verifying_key();
     let public_key_b64 = base64::Engine::encode(
         &base64::engine::general_purpose::STANDARD,
@@ -300,7 +300,7 @@ fn integration_install_rejects_tampered_signature() {
     std::fs::write(reg_dir.join("index.json"), &content).unwrap();
 
     // Sign with a DIFFERENT key
-    let wrong_key = SigningKey::generate(&mut OsRng);
+    let wrong_key = SigningKey::generate(&mut rng());
     let signature = wrong_key.sign(&canonical_bytes);
     let sig_b64 = base64::Engine::encode(
         &base64::engine::general_purpose::STANDARD,

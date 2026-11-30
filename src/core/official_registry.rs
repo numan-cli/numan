@@ -309,10 +309,10 @@ pub fn verify_registry_index(
 mod tests {
     use super::*;
     use ed25519_dalek::{Signer, SigningKey};
-    use rand_core::OsRng;
+    use rand::rng;
 
     fn test_keypair() -> (SigningKey, String) {
-        let signing_key = SigningKey::generate(&mut OsRng);
+        let signing_key = SigningKey::generate(&mut rng());
         let verifying_key = signing_key.verifying_key();
         let public_key_b64 = base64::Engine::encode(
             &base64::engine::general_purpose::STANDARD,
