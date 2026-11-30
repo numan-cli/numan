@@ -27,7 +27,7 @@ jobs:
       issues: write
     steps:
       - name: Run CodeScene refactoring agent
-        uses: MesilimLLC/pr-refactoring-agent@1cc3055032fd3d8b6324cad14b1101afd8455b98 # Fireworks via OpenCode Console; writes the literal key (fixes 401)
+        uses: MesilimLLC/pr-refactoring-agent@6071f86563051ec9d9c4c4b1dd91d6fdcf024498 # ignores the pull request's OpenCode config
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
         with:

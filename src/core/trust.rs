@@ -124,10 +124,10 @@ fn chrono_now() -> String {
 mod tests {
     use super::*;
     use ed25519_dalek::{Signer, SigningKey};
-    use rand_core::OsRng;
+    use rand::rng;
 
     fn test_keypair() -> (SigningKey, VerifyingKey) {
-        let signing_key = SigningKey::generate(&mut OsRng);
+        let signing_key = SigningKey::generate(&mut rng());
         let verifying_key = signing_key.verifying_key();
         (signing_key, verifying_key)
     }

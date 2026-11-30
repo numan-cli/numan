@@ -869,8 +869,8 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  good.tar.gz
 
     fn test_signing_keypair() -> (String, ed25519_dalek::SigningKey) {
         use ed25519_dalek::SigningKey;
-        use rand_core::OsRng;
-        let signing_key = SigningKey::generate(&mut OsRng);
+        use rand::rng;
+        let signing_key = SigningKey::generate(&mut rng());
         let pub_b64 = base64::Engine::encode(
             &base64::engine::general_purpose::STANDARD,
             signing_key.verifying_key().as_bytes(),

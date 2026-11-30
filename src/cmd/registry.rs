@@ -280,7 +280,7 @@ mod tests {
     use super::*;
 
     fn test_key_b64() -> String {
-        let signing_key = ed25519_dalek::SigningKey::generate(&mut rand_core::OsRng);
+        let signing_key = ed25519_dalek::SigningKey::generate(&mut rand::rng());
         base64::Engine::encode(
             &base64::engine::general_purpose::STANDARD,
             signing_key.verifying_key().to_bytes(),
