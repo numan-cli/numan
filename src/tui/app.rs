@@ -1120,7 +1120,8 @@ impl App {
                                 None,
                             ),
                         });
-                    } else if acts.contains(&Action::Activate) {
+                    }
+                    if acts.contains(&Action::Activate) {
                         items.push(LauncherItem {
                             label: format!("Activate {}", row.id),
                             sub: "Selected package: review activation".into(),
